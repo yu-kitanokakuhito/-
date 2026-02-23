@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ぐるぐる思考診断 — 悠</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600;900&family=Zen+Kaku+Gothic+New:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --bg:#f9f6f1;
+  --ink:#1a1714;
+  --muted:#7a7268;
+  --faint:#ddd8d0;
+  --line:#e8e2d8;
+  --card:#ffffff;
+  --gold:#b07d2e;
+  --gold-bg:#fdf5e6;
+  --gold-light:rgba(176,125,46,0.12);
+  --teal:#2a6b60;
+  --teal-bg:#eaf4f2;
+  --blue:#2a4f7a;
+  --blue-bg:#edf2f9;
+  --rose:#8a3a3a;
+  --rose-bg:#fdf0f0;
+  --purple:#5a3a8a;
+  --purple-bg:#f3eeff;
+  --sage:#3a6a3a;
+  --sage-bg:#eef6ee;
+}
+
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Zen Kaku Gothic New',sans-serif;
+  min-height:100vh;
+  line-height:1.75;
+}
+
+/* ── SCREENS ── */
+.screen{display:none;}
+.screen.active{display:block;}
+
+/* ── TOP ── */
+#screen-top{
+  min-height:100vh;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:60px 24px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+#screen-top.active{display:flex;}
+
+#screen-top::before{
+  content:'思';
+  position:absolute;
+  font-family:'Noto Serif JP',serif;
+  font-size:340px;
+  font-weight:900;
+  color:rgba(26,23,20,0.04);
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+  line-height:1;
+}
+
+.top-tag{
+  font-size:10px;letter-spacing:5px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:24px;
+}
+.top-title{
+  font-family:'Noto Serif JP',serif;
+  font-size:clamp(26px,5vw,52px);
+  font-weight:900;line-height:1.25;
+  color:var(--ink);margin-bottom:20px;
+}
+.top-title em{color:var(--gold);font-style:normal;}
+.top-sub{
+  font-size:15px;color:var(--muted);
+  max-width:480px;line-height:1.9;margin-bottom:12px;
+}
+.top-meta{
+  font-size:12px;color:var(--faint);
+  margin-bottom:48px;letter-spacing:1px;
+}
+.start-btn{
+  background:var(--ink);color:#f9f6f1;
+  border:none;padding:18px 52px;
+  font-family:'Noto Serif JP',serif;
+  font-size:16px;font-weight:600;
+  cursor:pointer;letter-spacing:2px;
+  transition:all 0.2s;position:relative;z-index:1;
+}
+.start-btn:hover{background:var(--gold);}
+.top-note{
+  margin-top:24px;font-size:12px;color:var(--muted);
+}
+
+/* ── QUIZ ── */
+#screen-quiz{padding:0;}
+#screen-quiz.active{display:block;}
+
+.quiz-header{
+  padding:24px 40px;
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;background:rgba(249,246,241,0.95);
+  backdrop-filter:blur(8px);z-index:10;
+}
+.quiz-logo{
+  font-family:'Noto Serif JP',serif;
+  font-size:13px;font-weight:600;color:var(--muted);
+}
+.quiz-progress-wrap{
+  display:flex;align-items:center;gap:12px;
+}
+.quiz-progress-bar{
+  width:160px;height:3px;
+  background:var(--line);border-radius:2px;overflow:hidden;
+}
+.quiz-progress-fill{
+  height:100%;background:var(--gold);
+  border-radius:2px;transition:width 0.4s ease;
+}
+.quiz-progress-text{
+  font-size:12px;color:var(--muted);white-space:nowrap;
+}
+
+.quiz-body{
+  max-width:640px;margin:0 auto;
+  padding:64px 24px 80px;
+}
+
+.q-num{
+  font-size:10px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:16px;
+}
+.q-text{
+  font-family:'Noto Serif JP',serif;
+  font-size:clamp(20px,3vw,28px);font-weight:900;
+  line-height:1.4;color:var(--ink);
+  margin-bottom:40px;
+}
+
+.choices{display:flex;flex-direction:column;gap:12px;}
+
+.choice{
+  background:var(--card);
+  border:1.5px solid var(--line);
+  padding:18px 24px;
+  cursor:pointer;
+  font-size:14px;line-height:1.65;
+  color:var(--ink);
+  transition:all 0.18s;
+  text-align:left;
+  font-family:inherit;
+  display:flex;align-items:flex-start;gap:14px;
+}
+.choice:hover{
+  border-color:var(--gold);
+  background:var(--gold-bg);
+}
+.choice.selected{
+  border-color:var(--gold);
+  background:var(--gold-light);
+}
+.choice-label{
+  width:22px;height:22px;border-radius:50%;
+  border:1.5px solid var(--faint);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:var(--muted);flex-shrink:0;
+  margin-top:1px;transition:all 0.18s;font-weight:700;
+}
+.choice.selected .choice-label{
+  background:var(--gold);border-color:var(--gold);color:#fff;
+}
+.choice-text{flex:1;}
+
+.quiz-nav{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:48px;
+}
+.nav-btn-q{
+  padding:12px 28px;font-size:13px;
+  font-family:inherit;cursor:pointer;
+  border:1.5px solid var(--line);
+  background:transparent;color:var(--muted);
+  transition:all 0.15s;
+}
+.nav-btn-q:hover{border-color:var(--ink);color:var(--ink);}
+.nav-btn-q.primary{
+  background:var(--ink);color:#f9f6f1;border-color:var(--ink);
+}
+.nav-btn-q.primary:hover{background:var(--gold);border-color:var(--gold);}
+.nav-btn-q:disabled{opacity:0.3;cursor:not-allowed;}
+
+/* ── RESULT ── */
+#screen-result{display:none;padding:0;}
+#screen-result.active{display:block;}
+
+.result-hero{
+  padding:72px 40px 56px;
+  text-align:center;
+  border-bottom:2px solid var(--ink);
+  position:relative;overflow:hidden;
+}
+.result-type-label{
+  font-size:10px;letter-spacing:5px;text-transform:uppercase;
+  margin-bottom:16px;
+}
+.result-type-name{
+  font-family:'Noto Serif JP',serif;
+  font-size:clamp(28px,5vw,52px);font-weight:900;
+  line-height:1.2;margin-bottom:16px;
+}
+.result-type-sub{
+  font-size:15px;color:var(--muted);
+  max-width:500px;margin:0 auto 8px;line-height:1.85;
+}
+
+.result-body{max-width:720px;margin:0 auto;padding:48px 24px 80px;}
+
+.result-section{margin-bottom:40px;}
+.result-section-title{
+  font-size:10px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:16px;
+  padding-bottom:10px;border-bottom:1px solid var(--line);
+}
+
+.result-desc{
+  font-size:14px;line-height:1.9;color:var(--ink);
+  margin-bottom:20px;
+}
+
+.strength-box{
+  border:1px solid var(--line);padding:20px 24px;
+  background:var(--card);margin-bottom:12px;
+  display:flex;gap:14px;align-items:flex-start;
+}
+.strength-icon{font-size:20px;flex-shrink:0;margin-top:2px;}
+.strength-content{}
+.strength-title{font-size:13px;font-weight:700;margin-bottom:4px;}
+.strength-desc{font-size:13px;color:var(--muted);line-height:1.7;}
+
+.action-steps{display:flex;flex-direction:column;gap:12px;}
+.action-step{
+  display:grid;grid-template-columns:40px 1fr;gap:16px;
+  border:1px solid var(--line);padding:18px 20px;
+  background:var(--card);align-items:flex-start;
+}
+.step-num{
+  font-family:'Noto Serif JP',serif;
+  font-size:24px;font-weight:900;
+  line-height:1;
+}
+.step-content{}
+.step-title{font-size:13px;font-weight:700;margin-bottom:4px;}
+.step-desc{font-size:13px;color:var(--muted);line-height:1.7;}
+
+.note-cta{
+  border:2px solid var(--ink);
+  padding:28px 32px;
+  text-align:center;margin-top:48px;
+}
+.cta-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.cta-title{
+  font-family:'Noto Serif JP',serif;
+  font-size:20px;font-weight:900;margin-bottom:8px;
+}
+.cta-desc{font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:20px;}
+.cta-btn{
+  display:inline-block;background:var(--ink);color:#f9f6f1;
+  padding:14px 36px;font-size:13px;font-family:inherit;
+  border:none;cursor:pointer;letter-spacing:1px;
+  text-decoration:none;transition:background 0.15s;
+}
+.cta-btn:hover{background:var(--gold);}
+
+.retry-btn{
+  display:block;margin:24px auto 0;
+  background:none;border:1px solid var(--line);
+  padding:12px 28px;font-size:12px;color:var(--muted);
+  cursor:pointer;font-family:inherit;transition:all 0.15s;
+}
+.retry-btn:hover{border-color:var(--ink);color:var(--ink);}
+
+.share-row{
+  display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;
+}
+.share-btn{
+  padding:10px 20px;font-size:12px;
+  border:1px solid var(--line);background:var(--card);
+  cursor:pointer;font-family:inherit;color:var(--muted);
+  transition:all 0.15s;
+}
+.share-btn:hover{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+/* ANIM */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(16px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.fade-up{animation:fadeUp 0.5s ease forwards;}
+
+@media(max-width:600px){
+  .quiz-header{padding:16px 20px;}
+  .quiz-progress-bar{width:100px;}
+  .result-hero{padding:48px 24px 40px;}
+  .result-body{padding:32px 20px 64px;}
+  .action-step{grid-template-columns:32px 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ── TOP ── -->
+<div id="screen-top" class="screen active">
+  <div class="top-tag">悠 ／ @krown_studio</div>
+  <h1 class="top-title">あなたの<em>「ぐるぐる」</em>は<br>どのタイプ？</h1>
+  <p class="top-sub">考えすぎて動けない。頭が止まらない。<br>その「ぐるぐる」には、種類がある。<br>タイプを知れば、やるべき行動が見えてくる。</p>
+  <p class="top-meta">全10問 ／ 所要時間：約3分 ／ 6タイプ診断</p>
+  <button class="start-btn" onclick="startQuiz()">診断をはじめる</button>
+  <p class="top-note">うつ・不安・考えすぎを経験した道産子ライターが設計しました。</p>
+</div>
+
+<!-- ── QUIZ ── -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-logo">ぐるぐる思考診断</div>
+    <div class="quiz-progress-wrap">
+      <div class="quiz-progress-bar">
+        <div class="quiz-progress-fill" id="progressFill"></div>
+      </div>
+      <div class="quiz-progress-text" id="progressText">1 / 10</div>
+    </div>
+  </div>
+  <div class="quiz-body">
+    <div class="q-num" id="qNum">Q 01</div>
+    <div class="q-text" id="qText"></div>
+    <div class="choices" id="choices"></div>
+    <div class="quiz-nav">
+      <button class="nav-btn-q" id="prevBtn" onclick="prevQ()" disabled>← 戻る</button>
+      <button class="nav-btn-q primary" id="nextBtn" onclick="nextQ()" disabled>次へ →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── RESULT ── -->
+<div id="screen-result" class="screen">
+  <div class="result-hero" id="resultHero">
+    <div class="result-type-label" id="resultLabel"></div>
+    <div class="result-type-name" id="resultName"></div>
+    <div class="result-type-sub" id="resultSub"></div>
+  </div>
+  <div class="result-body">
+    <div class="result-section">
+      <div class="result-section-title">あなたのぐるぐるの正体</div>
+      <div class="result-desc" id="resultDesc"></div>
+    </div>
+    <div class="result-section">
+      <div class="result-section-title">このタイプの隠れた強み</div>
+      <div id="resultStrengths"></div>
+    </div>
+    <div class="result-section">
+      <div class="result-section-title">今日からできる、やるべき行動 3ステップ</div>
+      <div class="action-steps" id="resultActions"></div>
+    </div>
+
+    <div class="note-cta">
+      <div class="cta-label">FROM 悠</div>
+      <div class="cta-title">続きは、記事に戻って読んでください。</div>
+      <div class="cta-desc" id="ctaDesc"></div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.9;">あなたのタイプへの深掘りと、ぼくが実際に使ってきた処方箋を書いています。<br>この診断の上にある記事に戻れば、続きが読めます。</div>
+    </div>
+
+    <div class="share-row">
+      <button class="share-btn" onclick="copyResult()">結果をコピーしてシェア</button>
+      <button class="retry-btn" onclick="retry()">もう一度診断する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── QUESTIONS ──
+const QUESTIONS = [
+  {
+    text: "考えすぎてしまうのは、主にどんなときですか？",
+    choices: [
+      { text: "誰かを傷つけてしまったかもと気になるとき", type: "A" },
+      { text: "先のことが不安で、最悪のシナリオを考えてしまうとき", type: "B" },
+      { text: "やらなければいけないことが多すぎて、どこから手をつけるかわからないとき", type: "C" },
+      { text: "自分の行動や言葉が正しかったか、後から何度も振り返るとき", type: "D" },
+    ]
+  },
+  {
+    text: "頭がぐるぐるしているとき、どんな状態になりますか？",
+    choices: [
+      { text: "誰かに謝りたいのに、どう言えばいいかわからず止まってしまう", type: "A" },
+      { text: "最悪の結果をリアルに想像して、体が固まる感じがする", type: "B" },
+      { text: "やることリストが頭の中で増え続けて、結局何もできない", type: "C" },
+      { text: "「あのときこう言えばよかった」と過去の場面を何度も再生してしまう", type: "D" },
+    ]
+  },
+  {
+    text: "動けないとき、自分にどんな言葉をかけていますか？",
+    choices: [
+      { text: "「また迷惑をかけてしまった」と自分を責める", type: "A" },
+      { text: "「このままどうにもならなくなるんじゃないか」と焦る", type: "B" },
+      { text: "「もっと効率よくやれるはずなのに」とイライラする", type: "C" },
+      { text: "「なんであんなことを言ってしまったんだろう」と後悔する", type: "D" },
+    ]
+  },
+  {
+    text: "人間関係でもっとも消耗するのはどんな場面ですか？",
+    choices: [
+      { text: "相手の反応が気になって、LINEを送れない・返せない", type: "A" },
+      { text: "集団の中にいると、誰かに嫌われているんじゃないかと思ってしまう", type: "B" },
+      { text: "予定が詰まりすぎていて、人と会うこと自体がしんどくなる", type: "C" },
+      { text: "会話の後に「あの発言は大丈夫だったか」と長時間考え込む", type: "D" },
+    ]
+  },
+  {
+    text: "新しいことを始めようとするとき、何がいちばん邪魔をしますか？",
+    choices: [
+      { text: "「失敗したら誰かに迷惑がかかる」という気持ち", type: "A" },
+      { text: "「うまくいかなかったらどうしよう」という恐怖", type: "B" },
+      { text: "「何から始めればいいかわからない」という混乱", type: "C" },
+      { text: "「前に似たようなことで失敗した」という記憶", type: "D" },
+    ]
+  },
+  {
+    text: "休もうとしたとき、何が邪魔をしますか？",
+    choices: [
+      { text: "「休んでいる間に、誰かに何か思われていないか」が気になる", type: "A" },
+      { text: "「休んでいる場合じゃないのに」という焦りが消えない", type: "B" },
+      { text: "「休んだ分だけタスクが溜まる」と考えてしまう", type: "C" },
+      { text: "「こんなに休んでいる自分はダメだ」と思ってしまう", type: "E" },
+    ]
+  },
+  {
+    text: "夜、眠れないときに頭に浮かぶのは何ですか？",
+    choices: [
+      { text: "今日誰かを傷つけてしまったかもしれないこと", type: "A" },
+      { text: "明日・来週・来年のことへの漠然とした不安", type: "B" },
+      { text: "やり残したことや、明日のタスクへの焦り", type: "C" },
+      { text: "過去の失敗や、恥ずかしかった出来事", type: "D" },
+    ]
+  },
+  {
+    text: "「もう考えるのをやめたい」と思うのはどんな瞬間ですか？",
+    choices: [
+      { text: "誰かのために考えすぎて、自分が何をしたいかわからなくなったとき", type: "A" },
+      { text: "不安が止まらなくて、体にまで影響が出てきたとき", type: "B" },
+      { text: "頑張っているのに何も前に進んでいない気がするとき", type: "C" },
+      { text: "同じ後悔を何十回もぐるぐるしていることに気づいたとき", type: "D" },
+    ]
+  },
+  {
+    text: "あなたにとって「楽になる瞬間」はどれに近いですか？",
+    choices: [
+      { text: "相手から「大丈夫だよ」「気にしてないよ」と言ってもらえたとき", type: "A" },
+      { text: "「最悪でもこうすればいい」という逃げ道が見えたとき", type: "B" },
+      { text: "タスクを書き出して、全体像が見えたとき", type: "C" },
+      { text: "誰かに話を聞いてもらって「そうだよね」と言われたとき", type: "E" },
+    ]
+  },
+  {
+    text: "自分の「考えすぎ」について、いちばん近い感覚はどれですか？",
+    choices: [
+      { text: "優しすぎるから、考えすぎてしまうんだと思う", type: "A" },
+      { text: "怖いから、先回りして考えてしまうんだと思う", type: "B" },
+      { text: "完璧にしたいから、考えすぎてしまうんだと思う", type: "F" },
+      { text: "傷つきたくないから、考えすぎてしまうんだと思う", type: "E" },
+    ]
+  }
+];
+
+// ── TYPES ──
+const TYPES = {
+  A: {
+    color: "--teal",
+    bg: "--teal-bg",
+    label: "TYPE A",
+    name: "共感疲弊型",
+    sub: "あなたのぐるぐるは「誰かを傷つけていないか」という優しさからきている",
+    desc: "あなたが考えすぎてしまうのは、自分が傷つきたくないからではなく、相手を傷つけたくないからです。これは「優しすぎる人」に多いパターンです。返信できない、謝れない、言葉が出てこない――それは冷たいんじゃなく、慎重すぎるほど相手を想っているから。でも、その優しさが自分の中で暴走して、あなた自身を縛っています。",
+    strengths: [
+      { icon: "🤝", title: "共感力が異常に高い", desc: "相手の気持ちを先読みする力は、本物の才能。カウンセラーや書き手として稀有な武器になる。" },
+      { icon: "💬", title: "言葉を選び抜く力", desc: "慎重に言葉を選ぶから、出てきた言葉は重い。その誠実さが、人に深く刺さる文章を生む。" },
+      { icon: "🛡", title: "関係を壊さない安心感", desc: "あなたといると「傷つけられない」と感じる人が多い。それだけで、貴重な存在になれる。" },
+    ],
+    actions: [
+      { num: "01", title: "「許可リスト」を作る", desc: "「返信は48時間以内でいい」「謝るのは翌日でいい」というルールを自分で決める。自分に制限を設けることで、ぐるぐるに終わりを作る。" },
+      { num: "02", title: "相手ではなく「自分の気持ち」を先に書く", desc: "返信や謝罪に悩んだら、まず相手に送らないメモに「自分が本当に思っていること」を書く。整理できたら送る。整理できなければ、それでもいい。" },
+      { num: "03", title: "「考えた時間」を労う", desc: "ぐるぐるが終わったら「これだけ相手のことを考えた自分はえらい」と声に出す。結果じゃなくプロセスを認める習慣が、自己責めを減らす。" },
+    ],
+    cta: "共感疲弊型のあなたに向けた、「優しすぎる人が自分を守りながら生きる方法」をnoteで書いています。"
+  },
+  B: {
+    color: "--rose",
+    bg: "--rose-bg",
+    label: "TYPE B",
+    name: "未来不安型",
+    sub: "あなたのぐるぐるは「最悪の未来」を先読みしてしまうことからきている",
+    desc: "あなたが考えすぎてしまうのは、「怖い未来が来る前に備えたい」という本能からです。最悪のシナリオをリアルに想像してしまう。体が先に反応してしまう。これは弱さじゃなく、危機察知能力が高い証拠です。ただし、その能力が現在ではなく「まだ来ていない未来」に向かいすぎているのが問題です。",
+    strengths: [
+      { icon: "🔍", title: "リスクを事前に察知する力", desc: "最悪を想定できるから、準備が人より早い。問題が起きる前に気づける、希少な能力。" },
+      { icon: "📋", title: "慎重な判断力", desc: "衝動的に動かないから、後悔の少ない選択ができる。「よく考えてから動く人」は信頼される。" },
+      { icon: "🧭", title: "変化への適応力", desc: "最悪を想定しているから、いざ問題が起きたとき意外と冷静に動ける。経験値が高い。" },
+    ],
+    actions: [
+      { num: "01", title: "「最悪」を紙に書き出す", desc: "頭の中の最悪シナリオを具体的に文字にする。書いてみると「案外そこまで最悪じゃない」か「対処法が見える」かのどちらかになる。" },
+      { num: "02", title: "「今日だけ」に絞る", desc: "不安は未来に向かうとき最大化する。「今日一日、これだけやれればいい」と範囲を今日に絞ると、体が少し楽になる。" },
+      { num: "03", title: "「最悪でも生きていける」を確認する", desc: "最悪のシナリオが起きても、死ぬわけじゃない。「そうなったら〇〇すればいい」という逃げ道を一つだけ決めておく。それだけで安心感が変わる。" },
+    ],
+    cta: "未来不安型のあなたへ。「不安と共存しながら動く方法」をうつ・不安障害の当事者として書いています。"
+  },
+  C: {
+    color: "--blue",
+    bg: "--blue-bg",
+    label: "TYPE C",
+    name: "思考過負荷型",
+    sub: "あなたのぐるぐるは「やることが多すぎて整理できない」ことからきている",
+    desc: "あなたのぐるぐるは、情報過多・タスク過多が原因です。考えることが嫌いなんじゃなく、考えることが多すぎる。頭の中にある「やるべきこと」「気になること」「考えなきゃいけないこと」が同時に走りすぎて、処理が追いつかない状態です。これは怠けているんじゃなく、キャパが小さいんでもなく、ただ「整理の仕組み」がないだけです。",
+    strengths: [
+      { icon: "⚡", title: "情報処理スピードが速い", desc: "同時並行で多くのことを考えられる。うまく整理されると、驚くほど仕事が速くなる。" },
+      { icon: "🎯", title: "多角的な視点", desc: "一つの問題を複数の角度から考えられる。深い分析や、網羅的な企画が得意。" },
+      { icon: "💡", title: "アイデアが豊富", desc: "頭が常に動いているから、アイデアの量は人一倍。あとは絞り込む仕組みさえあれば。" },
+    ],
+    actions: [
+      { num: "01", title: "頭の中を「全部出す」", desc: "紙でもメモアプリでも、頭にある全部を書き出す。判断しなくていい。ただ出すだけ。これだけで頭の中のスペースが空く。" },
+      { num: "02", title: "「今日やること」を3つだけに絞る", desc: "書き出したリストから、今日やることを3つだけ選ぶ。それ以外は「明日の自分に任せる」と決める。選ぶことが唯一のタスク。" },
+      { num: "03", title: "「考える時間」を決める", desc: "「この問題は今夜20時〜21時に考える」と予約を入れる。それ以外の時間に頭に浮かんだら「予約済み」と流す。考えることに時間の枠を作る。" },
+    ],
+    cta: "思考過負荷型のあなたへ。「頭の中を整理して、一歩動くための方法」をnoteで書いています。"
+  },
+  D: {
+    color: "--gold",
+    bg: "--gold-bg",
+    label: "TYPE D",
+    name: "過去反芻型",
+    sub: "あなたのぐるぐるは「過去の失敗や後悔」を何度も再生してしまうことからきている",
+    desc: "あなたのぐるぐるは、過去に向かっています。「あのとき、ああ言えばよかった」「なんであんなことをしてしまったんだろう」――同じ場面を、何度も何度も再生してしまう。これは記憶力が高く、物事を深く処理する人に多いパターンです。過去を変えようとしているんじゃなく、「意味を見つけたい」という欲求からきていることが多いです。",
+    strengths: [
+      { icon: "📚", title: "経験から深く学ぶ力", desc: "同じ失敗を繰り返さない。過去を丁寧に振り返るから、蓄積される知恵の質が高い。" },
+      { icon: "✍️", title: "感情を言語化する力", desc: "過去の感情を何度も処理するから、言葉にする力が育つ。書く・語る仕事に向いている。" },
+      { icon: "🔎", title: "自己認識の深さ", desc: "自分の行動パターンをよく知っている。それが、人への深い共感につながる。" },
+    ],
+    actions: [
+      { num: "01", title: "「裁判官」から「証人」になる", desc: "過去を思い出すとき、自分を裁くんじゃなく「そのとき何があったか」を観察者として見る。「なぜそうしたか」を理解することが目的。責めることじゃない。" },
+      { num: "02", title: "反芻に「締め切り」を作る", desc: "「この件は今夜10分だけ考える」と決める。タイマーをセット。終わったら「考えた。もういい」と声に出す。物理的な終わりを作る。" },
+      { num: "03", title: "「あのとき自分にできたこと」を書く", desc: "後悔している出来事について「あのときの自分に、何ができた？」と問い直す。責めるんじゃなく、学ぶための問いに変える。" },
+    ],
+    cta: "過去反芻型のあなたへ。「後悔をぐるぐるさせるのをやめて、今に戻る方法」をnoteで書いています。"
+  },
+  E: {
+    color: "--purple",
+    bg: "--purple-bg",
+    label: "TYPE E",
+    name: "自己否定型",
+    sub: "あなたのぐるぐるは「自分はダメだ」という思い込みを中心に回っている",
+    desc: "あなたのぐるぐるの根っこには「自分への不信感」があります。失敗を恐れるというより、「また自分がダメだと証明されるんじゃないか」という恐怖。休むことも、動くことも、どちらも「自分への評価」が絡んでくる。これはこれまでの経験の中で、自分を信じる機会が少なかったか、信じようとしたときに傷ついてきた人に多いパターンです。",
+    strengths: [
+      { icon: "🌱", title: "成長への強い意欲", desc: "「もっとよくなりたい」という気持ちが人一倍強い。それが自己否定になりやすいが、裏返せば最大の原動力。" },
+      { icon: "🤲", title: "謙虚さと誠実さ", desc: "自分を過大評価しないから、人から信頼される。「この人は信用できる」と思われやすい。" },
+      { icon: "💪", title: "逆境への耐久力", desc: "自分を否定しながらでも続けてきた経験は、本物の強さ。折れない芯を持っている。" },
+    ],
+    actions: [
+      { num: "01", title: "「ダメな証拠」を探すのをやめる", desc: "「やっぱり自分はダメだ」と感じたとき、その証拠を集めるのをやめる。代わりに「今日できたこと」を1つだけ書く。小さくていい。" },
+      { num: "02", title: "自分への言葉を友人に使えるか確認する", desc: "自分に言っている言葉を、大切な友人に言えるか考える。言えないなら、それは自分に言っていい言葉じゃない。" },
+      { num: "03", title: "「今日生きた」だけを記録する", desc: "日記でもメモでも「今日も生きた」と書く。それだけ。できたことじゃなく、存在したことを記録する。毎日続けると、少しずつ自分への視線が変わる。" },
+    ],
+    cta: "自己否定型のあなたへ。「自分を責めながら生きることをやめるための、小さな練習」をnoteで書いています。"
+  },
+  F: {
+    color: "--sage",
+    bg: "--sage-bg",
+    label: "TYPE F",
+    name: "完璧主義型",
+    sub: "あなたのぐるぐるは「もっとよくできるはず」という基準の高さからきている",
+    desc: "あなたのぐるぐるは「これでいいのか」「もっとよくできるはず」という完璧への執着から生まれています。動けないのは怠けているからじゃなく、「中途半端なものを出したくない」という誠実さから。でも、その基準が高すぎて、何も出せない・何も始められない状態になっています。完璧を求める力は武器ですが、今は自分を縛る鎖になっています。",
+    strengths: [
+      { icon: "✨", title: "クオリティへのこだわり", desc: "一度出したものの質が高い。手を抜けないから、信頼される仕事ができる。" },
+      { icon: "📐", title: "細部への注意力", desc: "他の人が見落とすことに気づく。校正・編集・設計など、精密さが求められる場で光る。" },
+      { icon: "🏗", title: "高い目標設定力", desc: "「もっとよくなれる」と信じているから、成長スピードが速い。到達点が高い。" },
+    ],
+    actions: [
+      { num: "01", title: "「60点で出す」ルールを作る", desc: "完成度60点で一度出す、と決める。完璧じゃなくていい。「出した事実」が次の完璧への足がかりになる。出さないゼロより、60点の存在の方が圧倒的に価値がある。" },
+      { num: "02", title: "「完成」の定義を変える", desc: "「完璧に仕上がった状態」が完成、ではなく「今の自分にできる最大」が完成だと再定義する。基準を未来の自分ではなく、今の自分に合わせる。" },
+      { num: "03", title: "「始めること」だけをゴールにする", desc: "「うまくやること」をゴールにするから動けない。「5分だけ手をつけること」をゴールにする。始まってしまえば、完璧主義は味方になる。" },
+    ],
+    cta: "完璧主義型のあなたへ。「こだわりを持ちながら、それでも前に進む方法」をnoteで書いています。"
+  }
+};
+
+// ── STATE ──
+let current = 0;
+let answers = [];
+
+const typeMap = {A:0, B:1, C:2, D:3, E:4, F:5};
+const typeKeys = ['A','B','C','D','E','F'];
+
+function startQuiz() {
+  current = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
+  const el = document.getElementById('screen-' + name);
+  el.style.display = name === 'top' ? 'flex' : 'block';
+  el.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[current];
+  document.getElementById('qNum').textContent = 'Q ' + String(current+1).padStart(2,'0');
+  document.getElementById('qText').textContent = q.text;
+
+  const container = document.getElementById('choices');
+  container.innerHTML = '';
+
+  const labels = ['A','B','C','D'];
+  q.choices.forEach((c,i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice' + (answers[current] === i ? ' selected' : '');
+    btn.innerHTML = `
+      <span class="choice-label">${labels[i]}</span>
+      <span class="choice-text">${c.text}</span>
+    `;
+    btn.onclick = () => selectChoice(i);
+    container.appendChild(btn);
+  });
+
+  const pct = (current / QUESTIONS.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = (current+1) + ' / ' + QUESTIONS.length;
+
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = answers[current] === null;
+
+  const isLast = current === QUESTIONS.length - 1;
+  document.getElementById('nextBtn').textContent = isLast ? '結果を見る →' : '次へ →';
+
+  container.classList.add('fade-up');
+  setTimeout(() => container.classList.remove('fade-up'), 500);
+}
+
+function selectChoice(idx) {
+  answers[current] = idx;
+  document.querySelectorAll('.choice').forEach((el,i) => {
+    el.classList.toggle('selected', i === idx);
+  });
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function nextQ() {
+  if (answers[current] === null) return;
+  if (current < QUESTIONS.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function prevQ() {
+  if (current > 0) { current--; renderQuestion(); }
+}
+
+function calcType() {
+  const scores = {A:0,B:0,C:0,D:0,E:0,F:0};
+  answers.forEach((ansIdx, qIdx) => {
+    if (ansIdx === null) return;
+    const type = QUESTIONS[qIdx].choices[ansIdx].type;
+    scores[type]++;
+  });
+  let maxType = 'A', maxScore = 0;
+  for (const [t, s] of Object.entries(scores)) {
+    if (s > maxScore) { maxScore = s; maxType = t; }
+  }
+  return maxType;
+}
+
+function showResult() {
+  const type = calcType();
+  const t = TYPES[type];
+
+  const hero = document.getElementById('resultHero');
+  hero.style.background = `var(${t.bg})`;
+  hero.style.borderColor = `var(${t.color})`;
+
+  const label = document.getElementById('resultLabel');
+  label.textContent = t.label;
+  label.style.color = `var(${t.color})`;
+
+  const name = document.getElementById('resultName');
+  name.textContent = t.name;
+  name.style.color = `var(${t.color})`;
+
+  document.getElementById('resultSub').textContent = t.sub;
+  document.getElementById('resultDesc').textContent = t.desc;
+
+  const strengths = document.getElementById('resultStrengths');
+  strengths.innerHTML = t.strengths.map(s => `
+    <div class="strength-box">
+      <div class="strength-icon">${s.icon}</div>
+      <div class="strength-content">
+        <div class="strength-title" style="color:var(${t.color})">${s.title}</div>
+        <div class="strength-desc">${s.desc}</div>
+      </div>
+    </div>
+  `).join('');
+
+  const actions = document.getElementById('resultActions');
+  actions.innerHTML = t.actions.map(a => `
+    <div class="action-step">
+      <div class="step-num" style="color:var(${t.color})">${a.num}</div>
+      <div class="step-content">
+        <div class="step-title">${a.title}</div>
+        <div class="step-desc">${a.desc}</div>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('ctaDesc').textContent = t.cta;
+
+  showScreen('result');
+}
+
+function retry() {
+  startQuiz();
+}
+
+function copyResult() {
+  const type = calcType();
+  const t = TYPES[type];
+  const text = `【ぐるぐる思考診断の結果】\n\n${t.label}：${t.name}\n\n${t.sub}\n\n👉 あなたも診断してみて`;
+  navigator.clipboard.writeText(text).then(() => {
+    alert('コピーしました！Xに貼り付けてシェアしてください。');
+  });
+}
+
+// init
+document.getElementById('screen-top').style.display = 'flex';
+</script>
+</body>
+</html>
